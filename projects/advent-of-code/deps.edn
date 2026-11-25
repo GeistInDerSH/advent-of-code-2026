@@ -1,0 +1,8 @@
+{:deps {org.clojure/clojure {:mvn/version "1.12.3"}
+        poly/io             {:local/root "../../components/io"}
+        poly/day-01         {:local/root "../../components/day-01"}
+        poly/solutions      {:local/root "../../bases/solutions"}}
+
+ :aliases {:test {:extra-paths []
+                  :extra-deps  {}}
+           :uberjar {:main aoc.solutions.core}}}

@@ -1,0 +1,7 @@
+(ns aoc.solutions.core
+  (:gen-class)
+  (:require [aoc.day-01.interface :as day-1]))
+
+(defn -main [& _]
+  (day-1/solve :test))
+
