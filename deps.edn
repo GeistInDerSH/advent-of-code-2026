@@ -1,41 +1,66 @@
 {:aliases
- {:dev {:extra-paths ["development/src"
-                      "bases/solutions/src"
-                      "components/io/src"
-                      "components/day-01/src"
-                      "components/day-01/resources"
-                      "components/solutions/src"]
+ {:dev
+  {:extra-paths ["development/src"
+                 "bases/solutions/src"
+                 "components/io/src"
+                 "components/day-01/src"
+                 "components/day-01/resources"
+                 "components/solutions/src"]
 
-        :extra-deps {org.clojure/clojure {:mvn/version "1.12.3"}
-                     poly/io        {:local/root "components/io"}
-                     poly/day-01    {:local/root "components/day-01"}
-                     poly/solutions {:local/root "bases/solutions"}}}
+   :extra-deps  {org.clojure/clojure {:mvn/version "1.12.3"}
+                 poly/io             {:local/root "components/io"}
+                 poly/day-01         {:local/root "components/day-01"}
+                 poly/solutions      {:local/root "bases/solutions"}}}
 
-  :new-day {:main-opts ["-m" "new-day"]
+  :new-day {:main-opts   ["-m" "new-day"]
             :extra-paths ["scripts"]}
 
-  :bench {:extra-deps {com.clojure-goes-fast/clj-async-profiler  {:mvn/version "1.6.2"}
-                       com.clojure-goes-fast/clj-java-decompiler {:mvn/version "0.3.7"}
-                       com.clojure-goes-fast/clj-memory-meter    {:mvn/version "0.4.0"}
-                       criterium/criterium                       {:mvn/version "0.4.6"}
-                       poly/bench     {:local/root "components/bench"}}}
+  :bench   {:extra-deps
+            {com.clojure-goes-fast/clj-async-profiler  {:mvn/version "1.6.2"}
+             com.clojure-goes-fast/clj-java-decompiler {:mvn/version "0.3.7"}
+             com.clojure-goes-fast/clj-memory-meter    {:mvn/version "0.4.0"}
+             criterium/criterium                       {:mvn/version "0.4.6"}
+             poly/bench                                {:local/root "components/bench"}}}
 
-  :test {:extra-paths ["components/io/test"
-                       "components/day-01/test"
-                       "bases/solutions/test"]}
+  :test
+  {:extra-paths ["components/io/test"
+                 "components/day-01/test"
+                 "bases/solutions/test"]}
 
-  :poly {:main-opts ["-m" "polylith.clj.core.poly-cli.core"]
-         :jvm-opts ["--enable-native-access=ALL-UNNAMED"]
-         :extra-deps {polylith/clj-poly {:mvn/version "0.3.33"}}}
+  :poly
+  {:main-opts  ["-m" "polylith.clj.core.poly-cli.core"]
+   :jvm-opts   ["--enable-native-access=ALL-UNNAMED"]
+   :extra-deps {polylith/clj-poly {:mvn/version "0.3.33"}}}
 
-  :nrepl {:extra-deps {nrepl/nrepl       {:mvn/version "1.8.0"}
-                       cider/cider-nrepl {:mvn/version "0.64.1"}}
-          :jvm-opts   ["-Djdk.attach.allowAttachSelf"]
-          :main-opts  ["--main" "nrepl.cmdline"
-                       "--middleware" "[cider.nrepl/cider-middleware]"
-                       "--interactive"]}
+  :nrepl
+  {:extra-deps {nrepl/nrepl       {:mvn/version "1.8.0"}
+                cider/cider-nrepl {:mvn/version "0.64.1"}}
+   :jvm-opts   ["-Djdk.attach.allowAttachSelf"]
+   :main-opts  ["--main" "nrepl.cmdline"
+                "--middleware" "[cider.nrepl/cider-middleware]"
+                "--interactive"]}
 
-  :build {:deps {io.github.clojure/tools.build {:mvn/version "0.9.6"}
-                 org.clojure/tools.deps {:mvn/version "0.16.1281"}}
-          :paths ["build/resources"]
-          :ns-default build}}}
+  :build
+  {:deps       {io.github.clojure/tools.build {:mvn/version "0.9.6"}
+                org.clojure/tools.deps        {:mvn/version "0.16.1281"}}
+   :paths      ["build/resources"]
+   :ns-default build}
+
+  :lint/kondo
+  {:extra-deps {clj-kondo/clj-kondo {:mvn/version "2026.01.19"}}
+   :main-opts  ["-m" "clj-kondo.main"
+                "--parallel" "--lint"
+                "deps.edn" "bases" "components" "projects"]}
+
+  :fmt/check
+  {:extra-deps {dev.weavejester/cljfmt {:mvn/version "0.16.0"}}
+   :main-opts  ["-m" "cljfmt.main"
+                "--config" "cljfmt.edn"
+                "check"
+                "bases" "components" "projects"]}
+  :fmt/fix
+  {:extra-deps {dev.weavejester/cljfmt {:mvn/version "0.16.0"}}
+   :main-opts  ["-m" "cljfmt.main"
+                "--config" "cljfmt.edn"
+                "fix"
+                "bases" "components" "projects"]}}}

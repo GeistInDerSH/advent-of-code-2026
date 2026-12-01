@@ -1,6 +1,6 @@
 (ns aoc.io.interface-test
-  (:require [clojure.test :as test :refer [deftest is testing]]
-            [aoc.io.interface :as io]))
+  (:require [aoc.io.interface :as io]
+            [clojure.test :as test :refer [deftest is testing]]))
 
 (deftest report-test
   (testing "output contains day number and answer"

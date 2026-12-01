@@ -1,6 +1,6 @@
 (ns aoc.day-01.interface-test
-  (:require [clojure.test :as test :refer [deftest are]]
-            [aoc.day-01.interface :as day-01]))
+  (:require [aoc.day-01.interface :as day-01]
+            [clojure.test :as test :refer [deftest are]]))
 
 (deftest part-1-test
   (are [part answer] (= (day-01/part-1 part) answer)

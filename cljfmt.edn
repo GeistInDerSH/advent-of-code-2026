@@ -1,0 +1,14 @@
+{:function-arguments-indentation?      true
+ :parallel?                            true
+ :blank-lines-separate-alignment?      false
+ :align-map-columns?                   true
+ :indentation?                         true
+ :indent-line-comments?                true
+ :insert-missing-whitespace?           true
+ :remove-consecutive-blank-lines?      true
+ :remove-multiple-non-indenting-spaces false
+ :remove-surrounding-whitespace?       true
+ :remove-trailing-whitespace?          true
+ :normalize-newlines-at-file-end?      false
+ :sort-ns-references?                  true
+ :split-keypairs-over-multiple-lines?  false}

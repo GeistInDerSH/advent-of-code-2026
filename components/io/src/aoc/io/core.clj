@@ -6,8 +6,8 @@
   #{:part-1 :part-2 :test :test-1 :test-2 :test-3 :test-4})
 
 (defn read-input-file [day part]
-  {:pre [(integer? day)
-         (contains? parts part)]
+  {:pre  [(integer? day)
+          (contains? parts part)]
    :post [(string? %)]}
 
   (let [file-name (case part

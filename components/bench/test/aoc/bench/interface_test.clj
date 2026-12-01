@@ -1,6 +1,6 @@
 (ns aoc.bench.interface-test
-  (:require [clojure.test :as test :refer :all]
-            [aoc.bench.interface :as bench]))
+  (:require [aoc.bench.interface :as bench]
+            [clojure.test :as test :refer :all]))
 
 (deftest dummy-test
   (is (= 1 1)))
