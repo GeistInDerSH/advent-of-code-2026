@@ -4,10 +4,10 @@
 
 (deftest part-1-test
   (are [part answer] (= (day-01/part-1 part) answer)
-    :test   nil
-    :part-1 nil))
+    :test   186276
+    :part-1 39288496))
 
 (deftest part-2-test
   (are [part answer] (= (day-01/part-2 part) answer)
-    :test   nil
-    :part-1 nil))
+    :test   193050
+    :part-1 102181716))
