@@ -60,8 +60,8 @@
 
 (defn- interface-test-clj [ns-name]
   (str "(ns aoc." ns-name ".interface-test\n"
-       "  (:require [clojure.test :as test :refer [deftest are]]\n"
-       "            [aoc." ns-name ".interface :as " ns-name "]))\n\n"
+       "  (:require [aoc." ns-name ".interface :as " ns-name "]\n"
+       "            [clojure.test :as test :refer [deftest are]]))\n\n"
        "(deftest part-1-test\n"
        "  (are [part answer] (= (" ns-name "/part-1 part) answer)\n"
        "    :test   nil\n"
