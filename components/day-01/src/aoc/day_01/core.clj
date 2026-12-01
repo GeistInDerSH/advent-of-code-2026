@@ -23,3 +23,13 @@
 
 (defn solve [part]
   (io/report day (part-1 part) (part-2 part)))
+
+(comment
+  (require '[aoc.bench.interface :as b])
+  (b/perf-tools)
+
+  (def input (parse-input :part-1))
+  (b/time+ (solver input >))
+
+  (b/time+ (part-1 :part-1))
+  (b/time+ (part-2 :part-1)))
