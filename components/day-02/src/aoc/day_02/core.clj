@@ -10,18 +10,6 @@
 (def ^:private pattern
   (cycle (vec "roygbv")))
 
-(defn part-1
-  ([part]
-   (let [input (parse-input part)]
-     (loop [offset 0
-            instr  (seq input)]
-       (if-let [head (first instr)]
-         (let [intermediate (take-while #(not= head %)
-                                        (drop (inc offset) pattern))
-               next-offset (inc (count intermediate))]
-           (recur (+ offset next-offset) (next instr)))
-         offset)))))
-
 (defn- distance-between
   "Get the distance between two characters in the pattern."
   [c1 c2]
@@ -31,6 +19,17 @@
      (take-while #(not= c2 %)
                  (drop-while #(not= c1 %)
                              (cycle pattern))))))
+
+(defn part-1
+  ([part]
+   (let [input (parse-input part)]
+     (loop [offset  0
+            instr   (seq input)
+            current \r]
+       (if-let [head (first instr)]
+         (let [next-offset (distance-between current head)]
+           (recur (+ offset next-offset) (next instr) head))
+         offset)))))
 
 (defn- next-farthest
   "Find the next farthest color character, and the distance
@@ -76,6 +75,12 @@
   (io/report day (part-1 part) (part-2 part)))
 
 (comment
+  (require '[aoc.bench.interface :as b])
+  (b/perf-tools)
+
+  (b/time+ (part-1 :part-1))
+  (b/time+ (part-2 :part-1))
+
   (parse-input :test)
 
   (part-1 :part-1)
