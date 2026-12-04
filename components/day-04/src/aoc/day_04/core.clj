@@ -7,27 +7,37 @@
 (defn- parse-input [part]
   (io/read-input-file-lines day part))
 
-(defn- group-colors-by-index [n coll]
-  (reduce (fn [ret [idx ch]]
-            (let [k (mod idx n)
-                  v ch]
-              (assoc ret k (conj (get ret k #{}) v))))
-          {}
-          coll))
-
-(defn- single-color-pattern? [x]
-  (let [n (count x)
-        max-count (if (x \?) 2 1)]
-    (<= n max-count)))
+(defn- valid-group-size? [size line]
+  (let [n (count line)
+        color-bin (object-array size)]
+    (loop [index 0
+           mod-index 0]
+      (if (>= index n)
+        true
+        (let [ch (nth line index)
+              next-idx (inc index)
+              next-mod-idx (if (= (inc mod-index) size)
+                             0
+                             (inc mod-index))]
+          (if (= ch \?)
+            (recur next-idx next-mod-idx)
+            ;; Check if the color has already been seen.
+            ;; If so or the position hasn't been set, we can continue,
+            ;; otherwise bail out early
+            (let [existing (aget color-bin mod-index)]
+              (if (or (nil? existing)
+                      (= existing ch))
+                (do (aset color-bin mod-index ch)
+                    (recur next-idx next-mod-idx))
+                false))))))))
 
 (defn- solver [line]
-  (let [indexed (map-indexed vector line)]
-    (->> (range 1 (inc (count line)))
-         (map (fn [group-size]
-                (vals (group-colors-by-index group-size indexed))))
-         (filter #(every? single-color-pattern? %))
-         first
-         count)))
+  (let [n (count line)]
+    (loop [group-size 1]
+      (cond
+        (> group-size n) 0
+        (valid-group-size? group-size line) group-size
+        :else (recur (inc group-size))))))
 
 (defn part-1 [part]
   (let [input (parse-input part)]
@@ -51,7 +61,7 @@
   (part-1 :test)
   (crit/quick-bench (part-1 :part-1))
   (prof/profile
-   (part-2 :test))
+   (part-2 :part-1))
   (crit/quick-bench (part-2 :part-1))
 
   (map #(apply str %) (partitionv-all 3 "rgbrgbr")))
