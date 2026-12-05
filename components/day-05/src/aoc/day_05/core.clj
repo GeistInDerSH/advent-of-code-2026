@@ -6,36 +6,24 @@
 (def ^:const day 5)
 
 (defn- instr->fn [instr]
-  (cond
-    (= instr "bksp")
-    (fn [s] (subs s 0 (dec (count s))))
-
-    (= instr "oct")
-    (fn [s] (Integer/toString (parse-long s) 8))
-
-    (str/starts-with? instr "*")
-    (let [mul (parse-long (subs instr 1))]
+  (if (str/includes? instr "->")
+    (let [[old-val new-val] (str/split instr #"->")
+          pattern           (re-pattern old-val)]
       (fn [s]
-        (str
-         (* (parse-long s)
-            mul))))
-
-    (str/starts-with? instr "/")
-    (let [div (parse-long (subs instr 1))]
-      (fn [s]
-        (str
-         (quot (parse-long s)
-               div))))
-
-    (str/includes? instr "->")
-    (let [[old-val new-val] (str/split instr #"->")]
-      #(str/replace % (re-pattern old-val) new-val))
-
-    :else
-    (fn [s]
-      (if (= s "0")
-        instr
-        (str s instr)))))
+        (str/replace s pattern new-val)))
+    (case (first instr)
+      \b (fn [s] (subs s 0 (dec (count s))))
+      \o (fn [s] (Integer/toString (parse-long s) 8))
+      \* (let [mul (parse-long (subs instr 1))]
+           (fn [s]
+             (str (* (parse-long s) mul))))
+      \/ (let [div (parse-long (subs instr 1))]
+           (fn [s]
+             (str (quot (parse-long s) div))))
+      (\0 \1 \2 \3 \4 \5 \6 \7 \8 \9) (fn [s]
+                                        (if (= s "0")
+                                          instr
+                                          (str s instr))))))
 
 (defn- parse-input [part]
   (as-> (io/read-input-file day part) input
@@ -45,53 +33,43 @@
     (map instr->fn input)
     (vec input)))
 
-(defn- apply-to [state fns]
+(defn- apply-to [fns]
   (try
-    (reduce (fn [s f] (f s))
-            state
-            fns)
-    (catch Exception _ "")))
+    (reduce (fn [s f] (f s)) "0" fns)
+    (catch Exception _ "0")))
 
 (defn- sum-vals [coll]
   (reduce (fn [s v]
-            (try
-              (+ s (parse-long v))
-              (catch Exception _ s)))
+            (+ s (or (parse-long v) 0)))
           0
           coll))
 
 (defn part-1 [part]
   (as-> (parse-input part) data
     (combo/selections data 3)
-    (map #(apply-to "0" %) data)
+    (map apply-to data)
     (distinct data)
     (sum-vals data)))
 
 (defn part-2 [part]
-  (let [fns        (parse-input part)
-        max-digits 4]
+  (let [fns        (parse-input part)]
     (loop [queue (map (partial vector "0") fns)
-           seen #{"0"}]
+           seen  #{"0"}]
       (if-let [[s f] (first queue)]
-        (let [next-queue (next queue)
-              [queue' seen'] (try
-                               (let [v (f s)]
-                                 (if (or (seen v)
-                                         (> (count v) max-digits))
-                                   [next-queue seen]
-                                   [(apply conj
-                                           next-queue
-                                           (mapv (partial vector v) fns))
-                                    (conj seen v)]))
-                               (catch Exception _
-                                 [next-queue seen]))]
+        (let [next-queue     (next queue)
+              [queue' seen'] (let [v (try (f s) (catch Exception _ "0"))]
+                               (if (or (> (count v) 4)
+                                       (seen v))
+                                 [next-queue seen]
+                                 [(into next-queue
+                                        (map (partial vector v))
+                                        fns)
+                                  (conj seen v)]))]
           (recur queue' seen'))
         (sum-vals seen)))))
 
 (defn solve [part]
   (io/report day (part-1 part) (part-2 part)))
-
-(mapv (partial vector 1) (range 5 10))
 
 (comment
   (require '[aoc.bench.interface :as b])
