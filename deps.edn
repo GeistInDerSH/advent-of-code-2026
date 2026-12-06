@@ -25,7 +25,7 @@
                  poly/day-03                    {:local/root "components/day-03"}
                  poly/day-04                    {:local/root "components/day-04"}
                  poly/day-05                    {:local/root "components/day-05"}
-                 poly/day-06                    {:local/root "components/day-05"}
+                 poly/day-06                    {:local/root "components/day-06"}
                  poly/solutions                 {:local/root "bases/solutions"}}}
 
   :new-day {:main-opts   ["-m" "new-day"]
