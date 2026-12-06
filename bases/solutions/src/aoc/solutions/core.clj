@@ -4,12 +4,14 @@
             [aoc.day-02.interface :as day-2]
             [aoc.day-03.interface :as day-3]
             [aoc.day-04.interface :as day-4]
-            [aoc.day-05.interface :as day-5]))
+            [aoc.day-05.interface :as day-5]
+            [aoc.day-06.interface :as day-6]))
 
 (defn -main [& _]
   (day-1/solve :part-1)
   (day-2/solve :part-1)
   (day-3/solve :part-1)
   (day-4/solve :part-1)
-  (day-5/solve :part-1))
+  (day-5/solve :part-1)
+  (day-6/solve :part-1))
 
