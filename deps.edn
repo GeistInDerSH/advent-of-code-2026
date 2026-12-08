@@ -16,6 +16,8 @@
                  "components/day-06/src"
                  "components/day-06/resources"
                  "components/day-07/src"
+                 "components/day-07/resources"
+                 "components/day-07/src"
                  "components/day-07/resources"]
 
    :extra-deps  {org.clojure/clojure            {:mvn/version "1.12.3"}
@@ -29,6 +31,7 @@
                  poly/day-05                    {:local/root "components/day-05"}
                  poly/day-06                    {:local/root "components/day-06"}
                  poly/day-07                    {:local/root "components/day-07"}
+                 poly/day-08                    {:local/root "components/day-08"}
                  poly/solutions                 {:local/root "bases/solutions"}}}
 
   :new-day {:main-opts   ["-m" "new-day"]
@@ -51,6 +54,7 @@
                  "components/day-05/test"
                  "components/day-06/test"
                  "components/day-07/test"
+                 "components/day-08/test"
                  "bases/solutions/test"]}
 
   :poly
