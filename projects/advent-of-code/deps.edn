@@ -9,6 +9,7 @@
            poly/day-06                    {:local/root "../../components/day-06"}
            poly/day-07                    {:local/root "../../components/day-07"}
            poly/day-08                    {:local/root "../../components/day-08"}
+           poly/day-09                    {:local/root "../../components/day-09"}
            poly/solutions                 {:local/root "../../bases/solutions"}}
 
  :aliases {:test    {:extra-paths []
