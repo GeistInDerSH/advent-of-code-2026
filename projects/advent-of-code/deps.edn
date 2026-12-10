@@ -1,5 +1,6 @@
 {:deps    {org.clojure/clojure            {:mvn/version "1.12.3"}
            org.clojure/math.combinatorics {:mvn/version "0.3.2"}
+           org.clojure/data.priority-map  {:mvn/version "1.2.1"}
            poly/io                        {:local/root "../../components/io"}
            poly/day-01                    {:local/root "../../components/day-01"}
            poly/day-02                    {:local/root "../../components/day-02"}
@@ -10,6 +11,7 @@
            poly/day-07                    {:local/root "../../components/day-07"}
            poly/day-08                    {:local/root "../../components/day-08"}
            poly/day-09                    {:local/root "../../components/day-09"}
+           poly/day-10                    {:local/root "../../components/day-10"}
            poly/solutions                 {:local/root "../../bases/solutions"}}
 
  :aliases {:test    {:extra-paths []
