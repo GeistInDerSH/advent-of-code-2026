@@ -30,7 +30,8 @@
     (when-not (and project
                    (.exists (io/file project-root))
                    (.exists (io/file (str project-root "/deps.edn"))))
-      (throw (ex-info (str task " task requires a valid :project option") {:project project})))
+      (throw (ex-info (str task " task requires a valid :project option")
+                      {:project project})))
     project-root))
 
 (defn uberjar
@@ -55,7 +56,8 @@
         aliases      (with-dir (io/file project-root) (get-project-aliases))
         main         (-> aliases :uberjar :main)]
     (when-not main
-      (throw (ex-info (str "the " project " project's deps.edn file does not specify the :main namespace in its :uberjar alias")
+      (throw (ex-info (str "the " project " project's deps.edn file does not "
+                           "specify the :main namespace in its :uberjar alias")
                       {:aliases aliases})))
     (b/with-project-root project-root
       (let [class-dir "target/classes"

@@ -46,13 +46,12 @@
         steps))))
 
 (defn part-1 [data]
-  (let [point-distances (bfs data)]
-    (->> point-distances
-         (map (fn [[k v]] [k (set v)]))
-         (keep (fn [[k v]]
-                 (when (= 1 (count v))
-                   [k v])))
-         ffirst)))
+  (->> (bfs data)
+       (map (fn [[k v]] [k (set v)]))
+       (keep (fn [[k v]]
+               (when (= 1 (count v))
+                 [k v])))
+       ffirst))
 
 (defn- taxi-dist [l r]
   (abs (- l r)))
@@ -114,16 +113,23 @@
           first
           (str/join ","))))
 
+(def ^:const ^:private test-coordinates
+  [[11 20] [10 22] [12 20]])
+(def ^:const ^:private puzzle-coordinates
+  [[47 30] [29 59] [56 35]])
+(def ^:const ^:private test-target
+  7)
+(def ^:const ^:private puzzle-target
+  2026)
+
 (defn part-2 [data]
   (let [point-distances (bfs data)
-        part   (if (= 9 (count data)) :test :part-1)
-        points (if (= :test part)
-                 [[11 20] [10 22] [12 20]]
-                 [[47 30] [29 59] [56 35]])
-        target (if (= :test part) 7 2026)
+        [points target] (if (= 9 (count data))
+                          [test-coordinates test-target]
+                          [puzzle-coordinates puzzle-target])
         candidates (possible-corners points point-distances)
-        width (int (math/sqrt (count data)))
-        square (find-square candidates width)]
+        width      (int (math/sqrt (count data)))
+        square     (find-square candidates width)]
     (find-target-coordinates square (point-distances target))))
 
 (defn solve [part]

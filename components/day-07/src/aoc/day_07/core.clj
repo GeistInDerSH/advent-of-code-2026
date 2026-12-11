@@ -35,9 +35,10 @@
                   [_ x' y'] (m' f)]
               (assoc m' k [:at (+ x x') (+ y y')])))))
 
+(def ^:const ^:private target :SHOVEL)
+
 (defn part-1 [data]
   (let [input   (into {} data)
-        target  :SHOVEL
         coll    (resolve-positions input target)
         [_ x y] (coll target)]
     (str x "," y)))

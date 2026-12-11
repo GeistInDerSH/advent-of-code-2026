@@ -55,7 +55,7 @@
 (defn- move [[dr dc] [row col]]
   [(+ row dr) (+ col dc)])
 
-(defn- is-wall? [board point]
+(defn- passable? [board point]
   (and (board point)
        (not= \# (board point))))
 
@@ -70,7 +70,7 @@
           (let [length' (inc length)
                 queue'  (->> directions
                              (map #(move % pos))
-                             (filter #(is-wall? board %))
+                             (filter #(passable? board %))
                              (map (fn [point] {:pos point, :length length'}))
                              (apply conj queue))]
             (recur queue'
@@ -93,7 +93,7 @@
        (mapv (fn [direction]
                (mapv (fn [point]
                        (let [point' (move direction point)]
-                         (if (is-wall? board point')
+                         (if (passable? board point')
                            point'
                            point)))
                      points)))))
