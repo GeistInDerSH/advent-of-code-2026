@@ -10,10 +10,10 @@
    "+" +
    "-" -})
 
-(defmacro ^:private lookup [m value]
-  `(if (= "acc" ~value)
-     ~m
-     (parse-long ~value)))
+(defn- lookup [m value]
+  (if (= "acc" value)
+    m
+    (parse-long value)))
 
 (defn- run
   ([m {:keys [op lhs rhs]}]
@@ -40,10 +40,13 @@
     (some? rhs)
     (some? (fn-lookup op)))))
 
+(defn- skip? [m func]
+  (and
+   (has-cond? func)
+   (not (run m func))))
+
 (defn- run-equation [m {:keys [if-func] :as func}]
-  (if (and
-       (has-cond? if-func)
-       (not (run m if-func)))
+  (if (skip? m if-func)
     m
     (run m func)))
 
@@ -81,7 +84,7 @@
             []
             s)))
 
-(defn- run-backwards-cond [s {:keys [op lhs rhs]} inv]
+(defn- reducer-fns [{:keys [op lhs rhs]}]
   (let [v    (non-acc-value lhs rhs)
         lt?  (= op "<")
         sf   (if lt?
@@ -102,6 +105,10 @@
                  (if (> hi v)
                    (conj coll [(max lo (inc v)) hi])
                    coll)))]
+    [sf invf]))
+
+(defn- run-backwards-cond [s func inv]
+  (let [[sf invf] (reducer-fns func)]
     (as-> [] out
       (reduce sf   out s)
       (reduce invf out inv)
