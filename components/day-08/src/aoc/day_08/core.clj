@@ -5,7 +5,7 @@
 
 (def ^:const day 8)
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (let [[seed start len] (mapv (fn [line]
                                  (peek (str/split line #" ")))
                                (io/read-input-file-lines day part))]
@@ -39,24 +39,27 @@
          (map (partial positional-char seed))
          (apply str))))
 
-(defn part-1 [part]
-  (-> (parse-input part)
-      solver))
+(defn part-1 [data]
+  (solver data))
 
-(defn part-2 [part]
-  (-> (parse-input part)
+(defn part-2 [data]
+  (-> data
       (update :start + 100000000000000)
       solver))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
 
-  (part-1 :test)
-  (b/time+ (part-1 :part-1))
-  (b/time+ (part-1 :part-1))
+  (def input (parse-input :part-1))
+  (def test-input (parse-input :test))
+
+  (part-1 test-input)
+  (b/time+ (part-1 input))
+  (b/time+ (part-1 input))
 
   (b/time+ (parse-input :part-1)))

@@ -7,7 +7,7 @@
 (defn- parse-pairs [s]
   (map parse-long (re-seq #"-?\d+" s)))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (->> (io/read-input-file-lines day part)
        (mapv (fn [line]
                (let [parts (str/split line #" ")
@@ -35,8 +35,8 @@
                   [_ x' y'] (m' f)]
               (assoc m' k [:at (+ x x') (+ y y')])))))
 
-(defn part-1 [part]
-  (let [input   (into {} (parse-input part))
+(defn part-1 [data]
+  (let [input   (into {} data)
         target  :SHOVEL
         coll    (resolve-positions input target)
         [_ x y] (coll target)]
@@ -101,8 +101,8 @@
                (add-equation pivots row x y)))
       pivots)))
 
-(defn part-2 [part]
-  (->> (parse-input part)
+(defn part-2 [data]
+  (->> data
        process
        (reduce-equation {:X 1} 0 0)
        (drop 1)
@@ -110,14 +110,17 @@
        (str/join ",")))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
 
-  (b/time+ ;; 553.14 us
-   (part-1 :part-1))
+  (def input (parse-input :part-1))
 
-  (b/time+ ;; 5.84 ms
-   (part-2 :part-1)))
+  (b/time+ ;; 40.65 us
+   (part-1 input))
+
+  (b/time+ ;; 5.39 ms
+   (part-2 input)))

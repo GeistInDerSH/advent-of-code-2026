@@ -19,7 +19,7 @@
                               line)))
        (into {})))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (let [input  (io/read-input-file day part)
         boards (str/split input #"\n\n")]
     (mapv parse-board boards)))
@@ -78,8 +78,8 @@
                    (assoc dist pos length))))
         dist))))
 
-(defn part-1 [part]
-  (->> (parse-input part)
+(defn part-1 [data]
+  (->> data
        (map (fn [board]
               (let [boards (sub-boards board)
                     dists  (apply merge (map distances boards))
@@ -155,16 +155,19 @@
                    (heuristic-fn boards))]
     (get-in result [:distance end])))
 
-(defn part-2 [part]
-  (->> (parse-input part)
+(defn part-2 [data]
+  (->> data
        (map broadcast-solve)
        (reduce *)))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
-  (part-1 :test)
-  (part-1 :part-1)
-  (part-2 :test)
-  (part-2 :part-1))
+  (def test-input (parse-input :test))
+  (def input (parse-input :part-1))
+  (part-1 test-input)
+  (part-1 input)
+  (part-2 test-input)
+  (part-2 input))

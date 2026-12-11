@@ -7,7 +7,7 @@
   {\r 0, \o 1, \y 2, \g 3, \b 4, \v 5})
 (def ^:private ^:const color-count (count color-indices))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (mapv color-indices
         (str/trimr
          (io/read-input-file day part))))
@@ -23,25 +23,28 @@
 (defn- solver [input]
   (reduce measure-distance 0 input))
 
-(defn part-1 [part]
-  (solver (parse-input part)))
+(defn part-1 [data]
+  (solver data))
 
-(defn part-2 [part]
+(defn part-2 [data]
   (solver
    (sort-by #(distance-between 0 %) >
-            (parse-input part))))
+            data)))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
 
-  (b/time+ (part-1 :part-1))
-  (b/time+ (part-2 :part-1))
+  (def input (parse-input :part-1))
+
+  (b/time+ (part-1 input))
+  (b/time+ (part-2 input))
 
   (parse-input :test)
 
-  (part-1 :part-1)
-  (part-2 :test-1))
+  (part-1 input)
+  (part-2 input))

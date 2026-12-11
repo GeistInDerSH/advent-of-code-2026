@@ -3,7 +3,7 @@
 
 (def ^:const day 3)
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (let [lines  (io/read-input-file-lines day part)
         height (count lines)
         hashes (into #{}
@@ -24,13 +24,12 @@
      (contains? hashes [row col-end])
      (contains? hashes [row-end col-end]))))
 
-(defn part-1 [part]
-  (let [{:keys [height hashes points]} (parse-input part)]
-    (-> (for [[row col] points
-              size (range 1 (inc height))
-              :when (square? hashes row col size)]
-          1)
-        count)))
+(defn part-1 [{:keys [height hashes points]}]
+  (-> (for [[row col] points
+            size (range 1 (inc height))
+            :when (square? hashes row col size)]
+        1)
+      count))
 
 (defn- rotated-square? [points height row col v-row v-col]
   (let [r1 (+ row v-row)
@@ -50,21 +49,23 @@
      (contains? points [r2 c2])
      (contains? points [r3 c3]))))
 
-(defn part-2 [part]
-  (let [{:keys [points hashes height]} (parse-input part)]
-    (->> (for [[row col] points
-               v-row (range 1 height)
-               v-col (range 0 height)
-               :when (rotated-square? hashes height row col v-row v-col)]
-           1)
-         count)))
+(defn part-2 [{:keys [points hashes height]}]
+  (->> (for [[row col] points
+             v-row (range 1 height)
+             v-col (range 0 height)
+             :when (rotated-square? hashes height row col v-row v-col)]
+         1)
+       count))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
+
+  (def input (parse-input :part-1))
 
   (b/time+ (part-1 :test))
   (b/time+ (part-1 :part-1))

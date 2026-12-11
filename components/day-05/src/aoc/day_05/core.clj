@@ -25,7 +25,7 @@
                                           instr
                                           (str s instr))))))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (as-> (io/read-input-file day part) input
     (str/trimr input)
     (str/split input #" ")
@@ -44,41 +44,43 @@
           0
           coll))
 
-(defn part-1 [part]
-  (as-> (parse-input part) data
+(defn part-1 [data]
+  (as-> data data
     (combo/selections data 3)
     (map apply-to data)
     (distinct data)
     (sum-vals data)))
 
-(defn part-2 [part]
-  (let [fns        (parse-input part)]
-    (loop [queue (map (partial vector "0") fns)
-           seen  #{"0"}]
-      (if-let [[s f] (first queue)]
-        (let [next-queue     (next queue)
-              [queue' seen'] (let [v (try (f s) (catch Exception _ "0"))]
-                               (if (or (> (count v) 4)
-                                       (seen v))
-                                 [next-queue seen]
-                                 [(into next-queue
-                                        (map (partial vector v))
-                                        fns)
-                                  (conj seen v)]))]
-          (recur queue' seen'))
-        (sum-vals seen)))))
+(defn part-2 [fns]
+  (loop [queue (map (partial vector "0") fns)
+         seen  #{"0"}]
+    (if-let [[s f] (first queue)]
+      (let [next-queue     (next queue)
+            [queue' seen'] (let [v (try (f s) (catch Exception _ "0"))]
+                             (if (or (> (count v) 4)
+                                     (seen v))
+                               [next-queue seen]
+                               [(into next-queue
+                                      (map (partial vector v))
+                                      fns)
+                                (conj seen v)]))]
+        (recur queue' seen'))
+      (sum-vals seen))))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
 
-  (crit/quick-bench
-   (part-1 :part-1))
-  (crit/quick-bench
-   (part-2 :part-1))
+  (def input (parse-input :part-1))
 
-  (b/time+ (part-1 :part-1))
-  (b/time+ (part-2 :part-1)))
+  (crit/quick-bench
+   (part-1 input))
+  (crit/quick-bench
+   (part-2 input))
+
+  (b/time+ (part-1 input))
+  (b/time+ (part-2 input)))

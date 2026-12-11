@@ -84,13 +84,13 @@
                grid))
             board))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (->> (io/read-input-file-lines day part)
        parse
        propagate))
 
-(defn part-1 [part]
-  (score (parse-input part)))
+(defn part-1 [data]
+  (score data))
 
 (defn- forced [board point]
   (let [dom (at board point)]
@@ -131,13 +131,14 @@
         (range)
         board))
 
-(defn part-2 [part]
-  (->> (parse-input part)
+(defn part-2 [data]
+  (->> data
        (fixpoint (comp propagate prune))
        score))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (solve :part-1))

@@ -4,7 +4,7 @@
 
 (def ^:const day 4)
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (io/read-input-file-lines day part))
 
 (defn- valid-group-size? [size line]
@@ -39,17 +39,15 @@
         (valid-group-size? group-size line) group-size
         :else (recur (inc group-size))))))
 
-(defn part-1 [part]
-  (let [input (parse-input part)]
-    (reduce + (map solver input))))
+(defn part-1 [data]
+  (reduce + (map solver data)))
 
-(defn part-2 [part]
-  (let [input   (parse-input part)
-        barcode (str/join "" input)]
-    (solver barcode)))
+(defn part-2 [data]
+  (solver (str/join "" data)))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
@@ -57,11 +55,14 @@
 
   (prof/serve-ui 8080)
 
-  (parse-input :test)
-  (part-1 :test)
-  (crit/quick-bench (part-1 :part-1))
+  (def input (parse-input :part-1))
+  (def test-input (parse-input :test))
+
+  (parse-input test-input)
+  (part-1 test-input)
+  (crit/quick-bench (part-1 input))
   (prof/profile
-   (part-2 :part-1))
-  (crit/quick-bench (part-2 :part-1))
+   (part-2 input))
+  (crit/quick-bench (part-2 input))
 
   (map #(apply str %) (partitionv-all 3 "rgbrgbr")))

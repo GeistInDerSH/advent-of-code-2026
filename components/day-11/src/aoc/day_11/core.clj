@@ -50,13 +50,12 @@
     m
     (run m func)))
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (->> (io/read-input-file-lines day part)
        (mapv parse-equation)))
 
-(defn part-1 [part]
-  (->> (parse-input part)
-       (reduce run-equation 2026)))
+(defn part-1 [data]
+  (reduce run-equation 2026 data))
 
 (defn- merge-chain [chain]
   (let [chain        (vec (sort-by first chain))
@@ -120,26 +119,30 @@
       (run-backwards-cond s if-func inv)
       inv)))
 
-(defn part-2 [part]
-  (->> (parse-input part)
+(defn part-2 [data]
+  (->> data
        reverse
        (reduce run-backwards [[2026 2026]])
        (reduce (fn [n [a b]] (+ n (- b a) 1)) 0)))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
   (b/perf-tools)
 
+  (def test-input (parse-input :test))
+  (def input (parse-input :part-1))
+
   (parse-input :test)
 
-  (b/time+ ;; 111.27 us
-   (part-1 :part-1))
-  (b/time+ ;; 108.78 ms
-   (part-2 :part-1))
+  (b/time+ ;; 10.94 us
+   (part-1 input))
+  (b/time+ ;; 149.29 ms
+   (part-2 input))
 
-  (part-2 :test)
-  (part-2 :part-1)
-  (part-1 :part-1))
+  (part-2 test-input)
+  (part-2 input)
+  (part-1 input))

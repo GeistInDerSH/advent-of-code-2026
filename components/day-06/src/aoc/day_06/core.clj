@@ -7,7 +7,7 @@
 
 (def ^:const day 6)
 
-(defn- parse-input [part]
+(defn parse-input [part]
   (->> (io/read-input-file-lines day part)
        (map #(re-seq #"\d+" %))
        (map #(map parse-long %))
@@ -45,9 +45,8 @@
           (recur seen' queue' steps'))
         steps))))
 
-(defn part-1 [part]
-  (let [input (parse-input part)
-        point-distances (bfs input)]
+(defn part-1 [data]
+  (let [point-distances (bfs data)]
     (->> point-distances
          (map (fn [[k v]] [k (set v)]))
          (keep (fn [[k v]]
@@ -115,20 +114,21 @@
           first
           (str/join ","))))
 
-(defn part-2 [part]
-  (let [input (parse-input part)
-        point-distances (bfs input)
+(defn part-2 [data]
+  (let [point-distances (bfs data)
+        part   (if (= 9 (count data)) :test :part-1)
         points (if (= :test part)
                  [[11 20] [10 22] [12 20]]
                  [[47 30] [29 59] [56 35]])
         target (if (= :test part) 7 2026)
         candidates (possible-corners points point-distances)
-        width (int (math/sqrt (count input)))
+        width (int (math/sqrt (count data)))
         square (find-square candidates width)]
     (find-target-coordinates square (point-distances target))))
 
 (defn solve [part]
-  (io/report day (part-1 part) (part-2 part)))
+  (let [data (parse-input part)]
+    (io/report day (part-1 data) (part-2 data))))
 
 (comment
   (require '[aoc.bench.interface :as b])
@@ -138,13 +138,17 @@
        (filter #(= 2 (count (peek %))))
        (map first))
 
-  (parse-input :test)
-  (b/time+ (part-1 :part-1))
-  (b/time+ (part-1 :test))
-  (b/time+ (part-2 :part-1))
+  (def input (parse-input :part-1))
+  (def test-input (parse-input :test))
+  test-input
 
-  (part-2 :part-1)
-  (part-2 :test)
+  (parse-input test-input)
+  (b/time+ (part-1 input))
+  (b/time+ (part-1 test-input))
+  (b/time+ (part-2 input))
 
-  (part-2 :test)
-  (b/time+ (part-1 :part-1)))
+  (part-2 input)
+  (part-2 test-input)
+
+  (part-2 test-input)
+  (b/time+ (part-1 input)))
