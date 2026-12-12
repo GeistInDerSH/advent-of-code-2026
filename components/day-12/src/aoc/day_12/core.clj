@@ -28,10 +28,6 @@
 (defn point-add [[row col] [dr dc]]
   [(+ row dr) (+ col dc)])
 
-(defn manhattan [[r0 c0] [r1 c1]]
-  (+ (abs (- r0 r1))
-     (abs (- c0 c1))))
-
 (def ^:const ^:private orthogonal
   [[0  -1]
    [-1  0]
@@ -39,11 +35,11 @@
    [1   0]])
 
 (defn grid-get [{:keys [cells]} [row col]]
-  (get-in cells [col row]))
+  (nth (nth cells col) row))
 
 (defn grid-contains? [{:keys [width height]} [row col]]
-  (and (<= 0 row) (< row width)
-       (<= 0 col) (< col height)))
+  (and (<= 0 row (dec width))
+       (<= 0 col (dec height))))
 
 (defn grid-points [{:keys [width height]}]
   (for [y (range height)
@@ -62,22 +58,26 @@
          seen   #{start}]
     (if (empty? queue)
       output
-      (let [[[point cost] & _] (seq queue)
-            queue              (pop queue)]
+      (let [[point cost] (peek queue)
+            queue        (pop queue)]
         (if (and (not= point start)
                  (boundary-point? point end))
-          (let [output' (update output start (fnil conj []) [point cost])]
-            (recur output' queue seen))
-          (let [next-points (for [offset orthogonal
-                                  :let  [next (point-add point offset)]
-                                  :when (and (grid-contains? grid next)
-                                             (= \. (grid-get grid next))
-                                             (not (contains? seen next)))]
-                              next)
-                queue'      (apply conj queue (mapv (fn [n] [n (inc cost)])
-                                                    next-points))
-                seen'       (apply conj seen next-points)]
-            (recur output queue' seen')))))))
+          (recur (update output start (fnil conj []) [point cost])
+                 queue
+                 seen)
+          (let [cost' (inc cost)
+                [queue seen]
+                (reduce (fn [[queue seen] offset]
+                          (let [next (point-add point offset)]
+                            (if (and (grid-contains? grid next)
+                                     (= \. (grid-get grid next))
+                                     (not (contains? seen next)))
+                              [(conj queue [next cost'])
+                               (conj seen next)]
+                              [queue seen])))
+                        [queue seen]
+                        orthogonal)]
+            (recur output queue seen)))))))
 
 (defn dijkstra [output graph start end]
   (let [queue (doto (PriorityQueue. 10
@@ -144,10 +144,11 @@
         size   (long (math/pow (:width grid) depth))
         cost   (dec depth)
         edges  (let [edges (dfs-edges size grid nested recursive mundane cost)
-                     links  (for [from (keys edges)
-                                  to   (keys edges)
-                                  :when (= 1 (manhattan from to))]
-                              [from to 1])]
+                     links (for [from (keys edges)
+                                 offset orthogonal
+                                 :let [to (point-add from offset)]
+                                 :when (contains? edges to)]
+                             [from to 1])]
                  (reduce (fn [edges [from to cost]]
                            (update edges from (fnil conj []) [to cost]))
                          edges
@@ -198,6 +199,14 @@
     (io/report day (part-1 data) (part-2 data))))
 
 (comment
+  (require '[aoc.bench.interface :as b])
+  (b/perf-tools)
+
+  (def input (parse-input :part-1))
+
+  (b/time+
+   (part-1 input))
+
   (part-1 (parse-input :part-1))
   (part-1 (parse-input :test))
 

@@ -4,120 +4,75 @@
 
 (def ^:const day 11)
 
-(def ^:const ^:private fn-lookup
-  {"<" <
-   ">" >
-   "+" +
-   "-" -})
-
-(defn- lookup [m value]
-  (if (= "acc" value)
-    m
-    (parse-long value)))
-
-(defn- run
-  ([m {:keys [op lhs rhs]}]
-   (run m op lhs rhs))
-  ([m op lhs rhs]
-   ((fn-lookup op) (lookup m lhs) (lookup m rhs))))
-
-(defn- parse-equation [line]
-  (let [[target _ lhs op rhs _ if-lhs if-op if-rhs] (str/split line #" ")]
-    {:target  target
-     :lhs     lhs
-     :rhs     rhs
-     :op      op
-     :if-func {:lhs if-lhs
-               :op  if-op
-               :rhs if-rhs}}))
-
-(defn- has-cond?
-  ([{:keys [op lhs rhs]}]
-   (has-cond? op lhs rhs))
-  ([op lhs rhs]
-   (and
-    (some? lhs)
-    (some? rhs)
-    (some? (fn-lookup op)))))
-
-(defn- skip? [m func]
-  (and
-   (has-cond? func)
-   (not (run m func))))
-
-(defn- run-equation [m {:keys [if-func] :as func}]
-  (if (skip? m if-func)
-    m
-    (run m func)))
-
-(defn parse-input [part]
-  (->> (io/read-input-file-lines day part)
-       (mapv parse-equation)))
-
-(defn part-1 [data]
-  (reduce run-equation 2026 data))
-
-(defn- merge-chain [chain]
-  (let [chain        (vec (sort-by first chain))
-        [win chain'] (reduce (fn [[w coll] [v0 v1]]
-                               (let [w1 (get-in coll [w 1])
-                                     w' (inc w)]
-                                 (if (<= v0 (inc w1))
-                                   [w  (assoc-in coll [w 1] (max w1 v1))]
-                                   [w' (assoc coll w' [v0 v1])])))
-                             [0 chain]
-                             (drop 1 chain))]
-    (->> chain' (take (inc win)) vec)))
-
 (defn- non-acc-value [lhs rhs]
   (if (= lhs "acc")
     (parse-long rhs)
     (parse-long lhs)))
 
-(defn- find-inverse [s {:keys [op lhs rhs]}]
-  (let [v (non-acc-value lhs rhs)
-        f (if (= op "+")
-            (fn [[r0 r1]] [(- r0 v) (- r1 v)])
-            (fn [[r0 r1]] [(- v r1) (- v r0)]))]
-    (reduce (fn [coll v] (conj coll (f v)))
-            []
-            s)))
+(defn- parse-equation [line]
+  (let [[_ _ lhs op rhs _ if-lhs if-op if-rhs] (str/split line #" ")]
+    {:value      (non-acc-value lhs rhs)
+     :op         (keyword op)
+     :cond-value (when if-op (non-acc-value if-lhs if-rhs))
+     :cond-op    (when if-op (keyword if-op))}))
 
-(defn- reducer-fns [{:keys [op lhs rhs]}]
-  (let [v    (non-acc-value lhs rhs)
-        lt?  (= op "<")
-        sf   (if lt?
-               (fn [coll [lo hi]]
-                 (if (>= hi v)
-                   (conj coll [(max lo v) hi])
-                   coll))
-               (fn [coll [lo hi]]
-                 (if (<= lo v)
-                   (conj coll [lo (min hi v)])
-                   coll)))
-        invf (if lt?
-               (fn [coll [lo hi]]
-                 (if (< lo v)
-                   (conj coll [lo (min (dec v) hi)])
-                   coll))
-               (fn [coll [lo hi]]
-                 (if (> hi v)
-                   (conj coll [(max lo (inc v)) hi])
-                   coll)))]
-    [sf invf]))
+(defn parse-input [part]
+  (->> (io/read-input-file-lines day part)
+       (mapv parse-equation)))
 
-(defn- run-backwards-cond [s func inv]
-  (let [[sf invf] (reducer-fns func)]
-    (as-> [] out
-      (reduce sf   out s)
-      (reduce invf out inv)
-      (merge-chain out))))
+(defn- run-equation [acc {:keys [op value cond-op cond-value]}]
+  (cond
+    (and (= cond-op :>)
+         (<= acc cond-value)) acc
+    (and (= cond-op :<)
+         (>= acc cond-value)) acc
+    (= op :+) (+ acc value)
+    :else (- value acc)))
 
-(defn- run-backwards [s {:keys [if-func] :as func}]
-  (let [inv (find-inverse s func)]
-    (if (has-cond? if-func)
-      (run-backwards-cond s if-func inv)
-      inv)))
+(defn part-1 [data]
+  (reduce run-equation 2026 data))
+
+(defn- merge-chain [chain]
+  (reduce (fn [acc [v0 v1 :as v]]
+            (if-let [[w0 w1] (peek acc)]
+              (if (<= v0 (inc w1))
+                (conj (pop acc) [w0 (max w1 v1)])
+                (conj acc v))
+              (conj acc v)))
+          []
+          (sort (fn [[a _] [b _]] (Long/compare a b)) chain)))
+
+(defn valid-range? [[lo hi]]
+  (<= lo hi))
+
+(defn- inv+ [value [lo hi]]
+  [(- lo value) (- hi value)])
+
+(defn- inv- [value [lo hi]]
+  [(- value hi) (- value lo)])
+
+(defn- branch< [value [ilo ihi] [lo hi]]
+  [[(max lo value) hi]
+   [ilo (min ihi (dec value))]])
+
+(defn- branch> [value [ilo ihi] [lo hi]]
+  [[lo (min hi value)]
+   [(max ilo (inc value)) ihi]])
+
+(defn- run-backwards [ranges {:keys [op value cond-op cond-value]}]
+  (let [inv-fn (case op
+                 :+ (partial inv+ value)
+                 :- (partial inv- value))
+        cond-fn (case cond-op
+                  nil (fn [v _] [v])
+                  :<  (partial branch< cond-value)
+                  :>  (partial branch> cond-value))]
+    (->> ranges
+         (into []
+               (comp
+                (mapcat (fn [v] (cond-fn (inv-fn v) v)))
+                (filter valid-range?)))
+         merge-chain)))
 
 (defn part-2 [data]
   (->> data
@@ -140,7 +95,7 @@
 
   (b/time+ ;; 10.94 us
    (part-1 input))
-  (b/time+ ;; 149.29 ms
+  (b/time+ ;; 64.04
    (part-2 input))
 
   (part-2 test-input)
