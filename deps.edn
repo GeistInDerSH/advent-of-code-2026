@@ -24,7 +24,9 @@
                  "components/day-10/src"
                  "components/day-10/resources"
                  "components/day-11/src"
-                 "components/day-11/resources"]
+                 "components/day-11/resources"
+                 "components/day-12/src"
+                 "components/day-12/resources"]
 
    :extra-deps  {org.clojure/clojure            {:mvn/version "1.12.3"}
                  org.clojure/math.combinatorics {:mvn/version "0.3.2"}
@@ -42,6 +44,7 @@
                  poly/day-09                    {:local/root "components/day-09"}
                  poly/day-10                    {:local/root "components/day-10"}
                  poly/day-11                    {:local/root "components/day-11"}
+                 poly/day-12                    {:local/root "components/day-12"}
                  poly/solutions                 {:local/root "bases/solutions"}}}
 
   :new-day {:main-opts   ["-m" "new-day"]
@@ -68,6 +71,7 @@
                  "components/day-09/test"
                  "components/day-10/test"
                  "components/day-11/test"
+                 "components/day-12/test"
                  "bases/solutions/test"]}
 
   :poly
